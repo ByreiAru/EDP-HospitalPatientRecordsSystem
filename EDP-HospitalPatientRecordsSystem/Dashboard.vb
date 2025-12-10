@@ -80,7 +80,7 @@ Public Class Dashboard
                     TextBoxCreateRoomRecord.Clear()
 
                     Call ButtonReadAllData_Click(Nothing, Nothing)
-
+                    UpdateNextId()
                 End Using
             End Using
         Catch ex As Exception
@@ -104,7 +104,7 @@ Public Class Dashboard
                     Dim table As New DataTable()
                     adapter.Fill(table)
                     If table.Rows.Count = 0 Then
-                        LabelReadFindIdFeedback.Text = "User doesn't exist"
+                        LabelReadFindIdFeedback.Text = "Id doesn't exist"
                         Return
                     End If
                     DataGridViewData.DataSource = table
@@ -150,7 +150,7 @@ Public Class Dashboard
                         checkCmd.Parameters.AddWithValue("@Id", id)
                         Dim exists As Integer = Convert.ToInt32(checkCmd.ExecuteScalar())
                         If exists = 0 Then
-                            LabelUpdateFindIdFeedback.Text = "User doesn't exist"
+                            LabelUpdateFindIdFeedback.Text = "Id doesn't exist"
                             Return
                         End If
                     End Using
@@ -232,11 +232,7 @@ Public Class Dashboard
                 Using cmd As New MySqlCommand(query, conn)
                     Dim rowsAffected As Integer = cmd.ExecuteNonQuery()
                     MessageBox.Show(rowsAffected & " record(s) deleted successfully!")
-                    TextBoxCreateNameRecord.Clear()
-                    TextBoxCreateAgeRecord.Clear()
-                    TextBoxCreateDiagnosticRecord.Clear()
-                    TextBoxCreateRoomRecord.Clear()
-                    Call ButtonReadAllData_Click(Nothing, Nothing)
+                    Call ButtonRefresh_Click(Nothing, Nothing)
                 End Using
             End Using
         Catch ex As Exception
@@ -265,13 +261,7 @@ Public Class Dashboard
                     Dim rowsAffected As Integer = cmd.ExecuteNonQuery()
                     If rowsAffected > 0 Then
                         MessageBox.Show(rowsAffected & " record(s) deleted successfully!")
-
-                        TextBoxCreateNameRecord.Clear()
-                        TextBoxCreateAgeRecord.Clear()
-                        TextBoxCreateDiagnosticRecord.Clear()
-                        TextBoxCreateRoomRecord.Clear()
-
-                        Call ButtonReadAllData_Click(Nothing, Nothing)
+                        Call ButtonRefresh_Click(Nothing, Nothing)
                     Else
                         MessageBox.Show("Delete failed: No record found with that name.", "Delete Status")
                     End If
@@ -300,9 +290,20 @@ Public Class Dashboard
                     Using reader As MySqlDataReader = cmd.ExecuteReader()
                         If reader.Read() Then
                             TextBoxCreateNameRecord.Text = reader("Name").ToString()
+                            TextBoxCreateNameRecord.ForeColor = Color.Black
+                            TextBoxCreateNameRecord.Font = New Font("Segoe UI", 8, FontStyle.Regular)
+
                             TextBoxCreateAgeRecord.Text = reader("Age").ToString()
+                            TextBoxCreateAgeRecord.ForeColor = Color.Black
+                            TextBoxCreateAgeRecord.Font = New Font("Segoe UI", 8, FontStyle.Regular)
+
                             TextBoxCreateDiagnosticRecord.Text = reader("Diagnostic").ToString()
+                            TextBoxCreateDiagnosticRecord.ForeColor = Color.Black
+                            TextBoxCreateDiagnosticRecord.Font = New Font("Segoe UI", 8, FontStyle.Regular)
+
                             TextBoxCreateRoomRecord.Text = reader("Room").ToString()
+                            TextBoxCreateRoomRecord.ForeColor = Color.Black
+                            TextBoxCreateRoomRecord.Font = New Font("Segoe UI", 8, FontStyle.Regular)
                         End If
                     End Using
                 End Using
@@ -313,7 +314,6 @@ Public Class Dashboard
     End Sub
 
     'REFRESH
-
     Private Sub ButtonRefresh_Click(sender As Object, e As EventArgs) Handles ButtonRefresh.Click
         ApplyPlaceholder(TextBoxCreateNameRecord, "Enter Name")
         ApplyPlaceholder(TextBoxCreateAgeRecord, "Enter Age")
@@ -488,10 +488,25 @@ Public Class Dashboard
         End If
     End Sub
 
-    '
+    'Placeholder
     Private Sub ApplyPlaceholder(txt As TextBox, text As String)
         txt.Text = text
         txt.ForeColor = Color.Gray
         txt.Font = New Font(txt.Font, FontStyle.Italic)
+    End Sub
+
+    'Update Next Id
+    Private Sub UpdateNextId()
+        Try
+            Using conn As New MySqlConnection("server=localhost;user=root;password=123QWEasd,.-;database=hospitalpatientrecordsystem;")
+                conn.Open()
+                Dim cmd As New MySqlCommand("SELECT MAX(Id) FROM patientrecords", conn)
+                Dim result = cmd.ExecuteScalar()
+                Dim nextId As Long = If(IsDBNull(result), 1, CLng(result) + 1)
+                TextBoxCreateIDRecord.Text = nextId
+            End Using
+        Catch ex As Exception
+            MessageBox.Show("Error updating next ID: " & ex.Message)
+        End Try
     End Sub
 End Class

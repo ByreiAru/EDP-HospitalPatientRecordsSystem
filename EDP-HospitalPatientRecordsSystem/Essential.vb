@@ -3,14 +3,14 @@
 Public Class Essential
 
     Public Shared Function IsValidName(name As String) As String
-        If String.IsNullOrWhiteSpace(name) Then
+        If String.IsNullOrWhiteSpace(name) Or name = "Enter Name" Then
             Return "Name cannot be empty"
         End If
         Return ""
     End Function
 
     Public Shared Function IsValidAge(age As String) As String
-        If String.IsNullOrWhiteSpace(age) Then
+        If String.IsNullOrWhiteSpace(age) Or age = "Enter Age" Then
             Return "Age cannot be empty"
         End If
         Dim output As Int16
@@ -23,13 +23,13 @@ Public Class Essential
         Return ""
     End Function
     Public Shared Function IsValidDiagnostic(diagnostic As String) As String
-        If String.IsNullOrWhiteSpace(diagnostic) Then
+        If String.IsNullOrWhiteSpace(diagnostic) Or diagnostic = "Enter Diagnostic" Then
             Return "Diagnostic cannot be empty"
         End If
         Return ""
     End Function
     Public Shared Function IsValidRoom(room As String) As String
-        If String.IsNullOrWhiteSpace(room) Then
+        If String.IsNullOrWhiteSpace(room) Or room = "Enter Room" Then
             Return "Room cannot be empty"
         End If
         If Not (room.Length > 0 AndAlso Char.IsLetter(room(0))) Then
