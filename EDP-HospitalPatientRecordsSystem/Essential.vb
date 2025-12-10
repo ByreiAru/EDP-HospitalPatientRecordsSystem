@@ -22,7 +22,6 @@ Public Class Essential
         End If
         Return ""
     End Function
-
     Public Shared Function IsValidDiagnostic(diagnostic As String) As String
         If String.IsNullOrWhiteSpace(diagnostic) Then
             Return "Diagnostic cannot be empty"
@@ -49,7 +48,7 @@ Public Class Essential
     End Function
 
     Public Shared Function IsValidId(id As String) As String
-        If String.IsNullOrWhiteSpace(id) Then
+        If String.IsNullOrWhiteSpace(id) Or id = "Enter Id to Update" Or id = "Enter Id to Search" Or id = "Enter Id to Delete" Then
             Return "Id cannot be empty"
         End If
         Dim output As Integer

@@ -1,10 +1,9 @@
-﻿Imports System.Windows.Forms.VisualStyles.VisualStyleElement
-Imports MySql.Data.MySqlClient
+﻿Imports MySql.Data.MySqlClient
 Imports Mysqlx.Datatypes
 Public Class Dashboard
     Dim conn As MySqlConnection
     Dim COMMAND As MySqlCommand
-    Private Sub CreateRecords_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+    Private Sub Dashboard_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         Try
             conn = New MySqlConnection
             conn.ConnectionString = "server=localhost;user=root;password=123QWEasd,.-;database=hospitalpatientrecordsystem;"
@@ -132,6 +131,7 @@ Public Class Dashboard
 
     'UPDATE
     Private Sub ButtonUpdateData_Click(sender As Object, e As EventArgs) Handles ButtonUpdateData.Click
+
         Dim id As String = TextBoxUpdateFindId.Text
         If (Essential.IsValidId(id) <> String.Empty) Then
             LabelUpdateFindIdFeedback.Text = Essential.IsValidId(id)
@@ -144,6 +144,16 @@ Public Class Dashboard
                 Dim hasError As Boolean = False
                 conn.Open()
                 Using cmd As New MySqlCommand(query, conn)
+
+                    Dim checkQuery As String = "SELECT COUNT(*) FROM patientrecords WHERE Id = @Id"
+                    Using checkCmd As New MySqlCommand(checkQuery, conn)
+                        checkCmd.Parameters.AddWithValue("@Id", id)
+                        Dim exists As Integer = Convert.ToInt32(checkCmd.ExecuteScalar())
+                        If exists = 0 Then
+                            LabelUpdateFindIdFeedback.Text = "User doesn't exist"
+                            Return
+                        End If
+                    End Using
 
                     'Check Name
                     Dim name As String = TextBoxCreateNameRecord.Text
@@ -273,7 +283,7 @@ Public Class Dashboard
     End Sub
 
     'Show the info of selected
-    Public Sub Show(id As String)
+    Public Sub ShowData(id As String)
         If Not (Essential.IsValidId(id) <> String.Empty) Then
             TextBoxCreateNameRecord.Text = String.Empty
             TextBoxCreateAgeRecord.Text = String.Empty
@@ -293,11 +303,6 @@ Public Class Dashboard
                             TextBoxCreateAgeRecord.Text = reader("Age").ToString()
                             TextBoxCreateDiagnosticRecord.Text = reader("Diagnostic").ToString()
                             TextBoxCreateRoomRecord.Text = reader("Room").ToString()
-                        Else
-                            TextBoxCreateNameRecord.Clear()
-                            TextBoxCreateAgeRecord.Clear()
-                            TextBoxCreateDiagnosticRecord.Clear()
-                            TextBoxCreateRoomRecord.Clear()
                         End If
                     End Using
                 End Using
@@ -307,14 +312,16 @@ Public Class Dashboard
         End Try
     End Sub
 
+    'REFRESH
+
     Private Sub ButtonRefresh_Click(sender As Object, e As EventArgs) Handles ButtonRefresh.Click
-        TextBoxCreateNameRecord.Text = "Enter Name"
-        TextBoxCreateAgeRecord.Text = "Enter Age"
-        TextBoxCreateDiagnosticRecord.Text = "Enter Diagnostic"
-        TextBoxCreateRoomRecord.Text = "Enter Room"
-        TextBoxReadFindId.Clear()
-        TextBoxUpdateFindId.Clear()
-        TextBoxDeleteFindId.Clear()
+        ApplyPlaceholder(TextBoxCreateNameRecord, "Enter Name")
+        ApplyPlaceholder(TextBoxCreateAgeRecord, "Enter Age")
+        ApplyPlaceholder(TextBoxCreateDiagnosticRecord, "Enter Diagnostic")
+        ApplyPlaceholder(TextBoxCreateRoomRecord, "Enter Room")
+        ApplyPlaceholder(TextBoxUpdateFindId, "Enter ID to Update")
+        ApplyPlaceholder(TextBoxReadFindId, "Enter ID to Search")
+        ApplyPlaceholder(TextBoxDeleteFindId, "Enter ID to Delete")
 
         LabelNameFeedback.Text = String.Empty
         LabelAgeFeedback.Text = String.Empty
@@ -335,16 +342,13 @@ Public Class Dashboard
             TextBoxCreateNameRecord.Font = New Font("Segoe UI", 8, FontStyle.Regular)
         End If
     End Sub
-
     Private Sub TextBoxCreateNameRecord_Leave(sender As Object, e As EventArgs) Handles TextBoxCreateNameRecord.Leave
         If TextBoxCreateNameRecord.Text = String.Empty Then
             TextBoxCreateNameRecord.Text = "Enter Name"
             TextBoxCreateNameRecord.ForeColor = Color.Gray
             TextBoxCreateNameRecord.Font = New Font("Segoe UI", 8, FontStyle.Italic)
         End If
-
     End Sub
-
     Private Sub TextBoxCreateDiagnosticRecord_Enter(sender As Object, e As EventArgs) Handles TextBoxCreateDiagnosticRecord.Enter
         If TextBoxCreateDiagnosticRecord.Text = "Enter Diagnostic" Then
             TextBoxCreateDiagnosticRecord.Text = String.Empty
@@ -352,7 +356,6 @@ Public Class Dashboard
             TextBoxCreateDiagnosticRecord.Font = New Font("Segoe UI", 8, FontStyle.Regular)
         End If
     End Sub
-
     Private Sub TextBoxCreateDiagnosticRecord_Leave(sender As Object, e As EventArgs) Handles TextBoxCreateDiagnosticRecord.Leave
         If TextBoxCreateDiagnosticRecord.Text = String.Empty Then
             TextBoxCreateDiagnosticRecord.Text = "Enter Diagnostic"
@@ -368,7 +371,6 @@ Public Class Dashboard
             TextBoxCreateAgeRecord.Font = New Font("Segoe UI", 8, FontStyle.Regular)
         End If
     End Sub
-
     Private Sub TextBoxCreateAgeRecord_Leave(sender As Object, e As EventArgs) Handles TextBoxCreateAgeRecord.Leave
         If TextBoxCreateAgeRecord.Text = String.Empty Then
             TextBoxCreateAgeRecord.Text = "Enter Age"
@@ -376,7 +378,6 @@ Public Class Dashboard
             TextBoxCreateAgeRecord.Font = New Font("Segoe UI", 8, FontStyle.Italic)
         End If
     End Sub
-
     Private Sub TextBoxCreateRoomRecord_Enter(sender As Object, e As EventArgs) Handles TextBoxCreateRoomRecord.Enter
         If TextBoxCreateRoomRecord.Text = "Enter Room" Then
             TextBoxCreateRoomRecord.Text = String.Empty
@@ -384,7 +385,6 @@ Public Class Dashboard
             TextBoxCreateRoomRecord.Font = New Font("Segoe UI", 8, FontStyle.Regular)
         End If
     End Sub
-
     Private Sub TextBoxCreateRoomRecord_Leave(sender As Object, e As EventArgs) Handles TextBoxCreateRoomRecord.Leave
         If TextBoxCreateRoomRecord.Text = String.Empty Then
             TextBoxCreateRoomRecord.Text = "Enter Room"
@@ -392,7 +392,6 @@ Public Class Dashboard
             TextBoxCreateRoomRecord.Font = New Font("Segoe UI", 8, FontStyle.Italic)
         End If
     End Sub
-
     Private Sub TextBoxUpdateFindId_Enter(sender As Object, e As EventArgs) Handles TextBoxUpdateFindId.Enter
         If TextBoxUpdateFindId.Text = "Enter ID to Update" Then
             TextBoxUpdateFindId.Text = String.Empty
@@ -400,7 +399,6 @@ Public Class Dashboard
             TextBoxUpdateFindId.Font = New Font("Segoe UI", 8, FontStyle.Regular)
         End If
     End Sub
-
     Private Sub TextBoxUpdateFindId_Leave(sender As Object, e As EventArgs) Handles TextBoxUpdateFindId.Leave
         If TextBoxUpdateFindId.Text = String.Empty Then
             TextBoxUpdateFindId.Text = "Enter ID to Update"
@@ -408,7 +406,6 @@ Public Class Dashboard
             TextBoxUpdateFindId.Font = New Font("Segoe UI", 8, FontStyle.Italic)
         End If
     End Sub
-
     Private Sub TextBoxReadFindId_Enter(sender As Object, e As EventArgs) Handles TextBoxReadFindId.Enter
         If TextBoxReadFindId.Text = "Enter ID to Search" Then
             TextBoxReadFindId.Text = String.Empty
@@ -416,7 +413,6 @@ Public Class Dashboard
             TextBoxReadFindId.Font = New Font("Segoe UI", 8, FontStyle.Regular)
         End If
     End Sub
-
     Private Sub TextBoxReadFindId_Leave(sender As Object, e As EventArgs) Handles TextBoxReadFindId.Leave
         If TextBoxReadFindId.Text = String.Empty Then
             TextBoxReadFindId.Text = "Enter ID to Search"
@@ -424,7 +420,6 @@ Public Class Dashboard
             TextBoxReadFindId.Font = New Font("Segoe UI", 8, FontStyle.Italic)
         End If
     End Sub
-
     Private Sub TextBoxDeleteFindId_Enter(sender As Object, e As EventArgs) Handles TextBoxDeleteFindId.Enter
         If TextBoxDeleteFindId.Text = "Enter ID to Delete" Then
             TextBoxDeleteFindId.Text = String.Empty
@@ -432,7 +427,6 @@ Public Class Dashboard
             TextBoxDeleteFindId.Font = New Font("Segoe UI", 8, FontStyle.Regular)
         End If
     End Sub
-
     Private Sub TextBoxDeleteFindId_Leave(sender As Object, e As EventArgs) Handles TextBoxDeleteFindId.Leave
         If TextBoxDeleteFindId.Text = String.Empty Then
             TextBoxDeleteFindId.Text = "Enter ID to Delete"
@@ -463,12 +457,41 @@ Public Class Dashboard
     End Sub
     Private Sub TextBoxReadFindId_TextChanged(sender As Object, e As EventArgs) Handles TextBoxReadFindId.TextChanged
         LabelReadFindIdFeedback.Text = String.Empty
+        LabelUpdateFindIdFeedback.Text = String.Empty
+        LabelDeleteFindIdFeedback.Text = String.Empty
+
+        If TextBoxReadFindId.Text <> "Enter ID to Search" AndAlso TextBoxReadFindId.Text <> String.Empty Then
+            ApplyPlaceholder(TextBoxUpdateFindId, "Enter ID to Update")
+            ApplyPlaceholder(TextBoxDeleteFindId, "Enter ID to Delete")
+        End If
     End Sub
     Private Sub TextBoxUpdateFindId_TextChanged(sender As Object, e As EventArgs) Handles TextBoxUpdateFindId.TextChanged
+        LabelReadFindIdFeedback.Text = String.Empty
         LabelUpdateFindIdFeedback.Text = String.Empty
-        Show(TextBoxUpdateFindId.Text)
+        LabelDeleteFindIdFeedback.Text = String.Empty
+
+        If TextBoxUpdateFindId.Text <> "Enter ID to Update" AndAlso TextBoxUpdateFindId.Text <> String.Empty Then
+            ApplyPlaceholder(TextBoxReadFindId, "Enter ID to Search")
+            ApplyPlaceholder(TextBoxDeleteFindId, "Enter ID to Delete")
+        End If
+
+        ShowData(TextBoxUpdateFindId.Text)
     End Sub
     Private Sub TextBoxDeleteFindId_TextChanged(sender As Object, e As EventArgs) Handles TextBoxDeleteFindId.TextChanged
+        LabelReadFindIdFeedback.Text = String.Empty
+        LabelUpdateFindIdFeedback.Text = String.Empty
         LabelDeleteFindIdFeedback.Text = String.Empty
+
+        If TextBoxDeleteFindId.Text <> "Enter ID to Delete" AndAlso TextBoxDeleteFindId.Text <> String.Empty Then
+            ApplyPlaceholder(TextBoxReadFindId, "Enter ID to Search")
+            ApplyPlaceholder(TextBoxUpdateFindId, "Enter ID to Update")
+        End If
+    End Sub
+
+    '
+    Private Sub ApplyPlaceholder(txt As TextBox, text As String)
+        txt.Text = text
+        txt.ForeColor = Color.Gray
+        txt.Font = New Font(txt.Font, FontStyle.Italic)
     End Sub
 End Class
